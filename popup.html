@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WynDev Auto Noitu</title>
+<style>
+/* ===========================================================
+   iOS-native popup — WynDev Auto Noitu
+   GPU-only transitions, containment, font-stack hardened
+   =========================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+:root{
+  --bg:#000;
+  --bg-sec:#1c1c1e;
+  --bg-ter:#2c2c2e;
+  --bg-quad:#3a3a3c;
+  --sep:rgba(84,84,88,.55);
+  --txt:#fff;
+  --txt2:rgba(235,235,245,.6);
+  --txt3:rgba(235,235,245,.3);
+  --blue:#0a84ff;
+  --blue-press:#0070dd;
+  --green:#30d158;
+  --red:#ff453a;
+  --yellow:#ffd60a;
+  --orange:#ff9f0a;
+  --indigo:#5e5ce6;
+  --purple:#bf5af2;
+  --cyan:#64d2ff;
+  --gray:#8e8e93;
+
+  --r-card:14px;
+  --r-btn:12px;
+  --r-pill:980px;
+
+  /* Snap-in (press) and ease-out (release) — mimic iOS UIKit */
+  --ease-snap:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.32,.72,0,1);
+
+  --font-sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+}
+
+html,body{background:var(--bg)}
+
+body{
+  width:340px;
+  min-width:320px;
+  min-height:460px;
+  color:var(--txt);
+  font-family:var(--font-sans);
+  font-size:14px;
+  font-weight:400;
+  /* letter-spacing in em so it scales gracefully across fallbacks */
+  letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:"kern" 1,"liga" 1;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  display:flex;
+  flex-direction:column;
+  contain:content;
+}
+
+button,input{font-family:inherit;font-feature-settings:inherit}
+
+/* ----- Keyframes ----- */
+@keyframes fadeIn{from{opacity:0;transform:translate3d(0,4px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(-4px,0,0)}50%{transform:translate3d(4px,0,0)}75%{transform:translate3d(-3px,0,0)}}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.55}}
+
+/* ----- Header ----- */
+.hd{
+  padding:20px 18px 14px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(94,92,230,.18),transparent 60%);
+  border-bottom:.5px solid var(--sep);
+  contain:layout style paint;
+}
+.hd-badge{
+  width:54px;height:54px;
+  border-radius:16px;
+  background:linear-gradient(160deg,#5e5ce6 0%,#bf5af2 100%);
+  display:grid;place-items:center;
+  font-size:28px;line-height:1;
+  box-shadow:0 8px 24px rgba(94,92,230,.45),inset 0 1px 0 rgba(255,255,255,.25);
+  margin-bottom:10px;
+}
+.hd-title{font-size:19px;font-weight:700;letter-spacing:-0.02em;line-height:1.15}
+.hd-sub{font-size:11px;color:var(--txt2);margin-top:3px;font-weight:500;letter-spacing:0;line-height:1.3}
+
+/* ----- Gate ----- */
+#kg{
+  padding:14px 16px 16px;
+  display:flex;flex-direction:column;gap:12px;flex:1;
+  animation:fadeIn .22s var(--ease-spring) both;
+  contain:layout style;
+}
+
+.status-pill{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 14px;
+  border-radius:var(--r-pill);
+  font-size:12.5px;font-weight:600;letter-spacing:-0.01em;
+  background:var(--bg-sec);
+  border:.5px solid var(--sep);
+  min-width:0;
+}
+.status-pill span{flex:1;min-width:0;overflow-wrap:anywhere}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gray);
+  flex-shrink:0;
+  transform:translateZ(0);
+}
+.status-pill.locked   .status-dot{background:var(--orange);animation:dotPulse 1.6s ease-in-out infinite}
+.status-pill.locked   {color:var(--orange)}
+.status-pill.active   .status-dot{background:var(--green);box-shadow:0 0 8px rgba(48,209,88,.55)}
+.status-pill.active   {color:var(--green)}
+.status-pill.error    .status-dot{background:var(--red)}
+.status-pill.error    {color:var(--red)}
+.status-pill.loading  .status-dot{background:var(--blue);animation:dotPulse 1s ease-in-out infinite}
+.status-pill.loading  {color:var(--blue)}
+
+.key-field-wrap{
+  background:var(--bg-sec);
+  border-radius:var(--r-card);
+  padding:10px 14px 12px;
+  contain:layout style;
+}
+.field-label{
+  font-size:11px;font-weight:600;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:0.04em;
+  margin-bottom:6px;
+}
+.key-input-row{display:flex;align-items:center;gap:8px}
+.key-input{
+  flex:1;min-width:0;
+  background:transparent;border:none;outline:none;
+  color:var(--txt);
+  font-family:var(--font-mono);
+  font-size:14px;letter-spacing:0.04em;
+  padding:6px 0;font-weight:500;
+}
+.key-input::placeholder{color:var(--txt3);font-weight:400}
+
+/* ===== Tap-tactile button system (GPU-only animation) ===== */
+.tap{
+  position:relative;
+  transform:translateZ(0);
+  transition:transform .12s var(--ease-snap),opacity .15s linear,color .15s linear;
+  cursor:pointer;
+  border:none;
+  font-family:inherit;
+}
+.tap:active{transform:scale(.96) translateZ(0)}
+.tap:disabled{opacity:.5;pointer-events:none;transform:translateZ(0)}
+.tap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.paste-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--bg-ter);
+  color:var(--blue);
+  padding:6px 11px;
+  border-radius:8px;
+  font-size:12px;font-weight:600;
+}
+
+#gate-status{
+  min-height:14px;
+  text-align:center;
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:-0.01em;
+  line-height:1.3;
+}
+
+.activate-btn{
+  width:100%;
+  padding:14px;
+  border-radius:var(--r-btn);
+  background:var(--blue);
+  color:#fff;
+  font-size:15px;font-weight:600;letter-spacing:-0.01em;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 14px rgba(10,132,255,.4);
+}
+.activate-btn:active{background:var(--blue-press)}
+.activate-btn:disabled{box-shadow:none}
+
+.spinner{
+  width:13px;height:13px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;
+  display:inline-block;
+  transform:translateZ(0);
+}
+
+.divider{
+  display:flex;align-items:center;gap:10px;
+  color:var(--txt3);
+  font-size:10.5px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;
+  margin:2px 0;
+}
+.divider::before,.divider::after{content:"";flex:1;height:.5px;background:var(--sep)}
+
+.link-btns{display:flex;flex-direction:column;gap:8px}
+.link-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px;
+  border-radius:var(--r-btn);
+  background:var(--bg-sec);
+  color:var(--txt);
+  font-size:13px;font-weight:600;letter-spacing:-0.01em;
+  text-decoration:none;
+  border:.5px solid var(--sep);
+}
+.link-btn.getkey{color:var(--yellow)}
+.link-btn.tg,.link-btn.tg svg{color:var(--cyan)}
+
+/* ----- Main (active) ----- */
+#main-content{display:none;flex-direction:column;flex:1;animation:fadeIn .22s var(--ease-spring) both;contain:layout style}
+#main-content.visible{display:flex}
+
+.active-bar{
+  margin:14px 16px 10px;
+  padding:11px 14px;
+  border-radius:var(--r-card);
+  background:linear-gradient(135deg,rgba(48,209,88,.16),rgba(48,209,88,.06));
+  border:.5px solid rgba(48,209,88,.32);
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:600;color:var(--green);
+  min-width:0;
+}
+.active-dot{
+  width:9px;height:9px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px rgba(48,209,88,.7);
+  flex-shrink:0;
+  transform:translateZ(0);
+}
+.active-text{flex:1;min-width:0;letter-spacing:-0.01em;line-height:1.3;overflow-wrap:anywhere}
+.deactivate-link{
+  background:transparent;
+  color:var(--red);
+  font-size:11.5px;font-weight:600;letter-spacing:-0.01em;
+  padding:4px 8px;border-radius:6px;
+  flex-shrink:0;
+}
+
+.countdown-timer{
+  font-variant-numeric:tabular-nums;
+  font-family:var(--font-mono);
+  font-size:11.5px;letter-spacing:0.02em;font-weight:700;
+}
+.countdown-warning{color:var(--red)!important}
+.countdown-ok{color:var(--green)}
+
+/* iOS segmented control */
+.tabs{
+  margin:0 16px;
+  padding:2px;
+  background:var(--bg-sec);
+  border-radius:9px;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  contain:layout style;
+}
+.tab-btn{
+  padding:7px;
+  background:transparent;
+  font-size:13px;font-weight:600;letter-spacing:-0.01em;
+  color:var(--txt2);
+  border-radius:7px;
+}
+.tab-btn.active{
+  background:var(--bg-quad);
+  color:var(--txt);
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+
+.tab-panel{display:none;animation:fadeIn .18s var(--ease-spring) both;contain:layout style paint}
+.tab-panel.active{display:block}
+
+.body,.stats-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
+
+label{
+  display:block;
+  font-size:11px;font-weight:600;
+  color:var(--txt2);
+  text-transform:uppercase;letter-spacing:0.04em;
+  margin-bottom:7px;padding-left:4px;
+}
+
+.mode-selector{
+  padding:2px;
+  background:var(--bg-sec);
+  border-radius:9px;
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  contain:layout style;
+}
+.mode-btn{
+  padding:8px 6px;
+  background:transparent;
+  color:var(--txt2);
+  font-size:12.5px;font-weight:600;letter-spacing:-0.01em;
+  border-radius:7px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:0;
+}
+.mode-btn.active{
+  background:var(--blue);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(10,132,255,.4);
+}
+.mode-badge{
+  font-size:8.5px;font-weight:800;
+  padding:1.5px 5px;border-radius:4px;
+  background:rgba(255,255,255,.22);
+  letter-spacing:0.03em;
+  flex-shrink:0;
+}
+
+.dict-info{
+  padding:11px 13px;
+  background:var(--bg-sec);
+  border-radius:var(--r-card);
+  font-size:11.5px;line-height:1.55;
+  color:var(--txt2);
+  border-left:3px solid var(--green);
+  contain:layout style;
+}
+.dict-info strong{color:var(--green);font-weight:600}
+
+#api-section{display:none;flex-direction:column;gap:8px}
+#api-section.visible{display:flex}
+
+input[type=url],input[type=number]{
+  width:100%;
+  padding:11px 13px;
+  background:var(--bg-sec);
+  border:.5px solid var(--sep);
+  border-radius:10px;
+  color:var(--txt);
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  outline:none;
+  transition:border-color .15s linear;
+}
+input[type=url]:focus,input[type=number]:focus{border-color:var(--blue)}
+input[type=url]::placeholder,input[type=number]::placeholder{color:var(--txt3)}
+
+.hint{font-size:10.5px;color:var(--txt3);padding:0 4px;line-height:1.45}
+
+.save-btn,.elo-save-btn{
+  padding:10px 14px;
+  background:var(--bg-ter);
+  color:var(--blue);
+  font-size:13px;font-weight:600;
+  border-radius:10px;
+}
+
+.saved-notice{display:none;font-size:11.5px;color:var(--green);font-weight:600;padding:4px 6px}
+
+.sep{height:.5px;background:var(--sep);margin:2px 0}
+
+.elo-row{display:flex;gap:8px;align-items:stretch}
+.elo-row input{flex:1;min-width:0}
+
+#status,#elo-status{font-size:11px;font-weight:500;min-height:14px;padding-left:4px;line-height:1.3}
+
+.tele-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;
+  background:var(--bg-sec);
+  border-radius:var(--r-card);
+  text-decoration:none;
+  transform:translateZ(0);
+  transition:transform .12s var(--ease-snap);
+}
+.tele-bar:active{transform:scale(.98) translateZ(0)}
+.tele-bar svg{color:var(--cyan);flex-shrink:0}
+.tele-bar span{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--txt);letter-spacing:-0.01em}
+.tele-bar small{font-size:11px;color:var(--txt3);font-weight:500;flex-shrink:0}
+
+/* ----- Stats ----- */
+.stats-empty{padding:30px 16px;text-align:center;font-size:12.5px;color:var(--txt2);line-height:1.6}
+.stats-section-title{
+  font-size:11px;font-weight:700;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:0.05em;
+  margin:4px 0 6px;padding-left:4px;
+}
+.stats-table{
+  width:100%;
+  background:var(--bg-sec);
+  border-radius:10px;
+  overflow:hidden;
+  border-collapse:collapse;
+  font-size:11.5px;
+  table-layout:fixed;
+}
+.stats-table th{
+  background:var(--bg-ter);
+  font-size:10px;font-weight:700;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:0.03em;
+  padding:7px 8px;text-align:left;
+}
+.stats-table td{
+  padding:7px 8px;
+  border-top:.5px solid var(--sep);
+  font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.stats-table td:first-child{font-weight:600}
+.badge-win,.badge-rej{
+  display:inline-block;
+  font-size:8.5px;font-weight:800;
+  padding:1.5px 5px;border-radius:4px;
+  margin-left:5px;letter-spacing:0.03em;
+  vertical-align:middle;
+}
+.badge-win{background:rgba(48,209,88,.18);color:var(--green)}
+.badge-rej{background:rgba(255,159,10,.18);color:var(--orange)}
+
+.stats-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding-top:4px}
+.stats-action-btn{
+  padding:9px 6px;
+  background:var(--bg-sec);
+  border:.5px solid var(--sep);
+  border-radius:10px;
+  color:var(--txt);
+  font-size:11.5px;font-weight:600;letter-spacing:-0.01em;
+}
+.stats-action-btn.danger{color:var(--red)}
+
+/* Footer */
+.ft{
+  padding:10px 18px 14px;
+  text-align:center;
+  font-size:10.5px;color:var(--txt3);
+  border-top:.5px solid var(--sep);
+  letter-spacing:-0.01em;
+  line-height:1.4;
+}
+
+.shake{animation:shake .32s var(--ease-snap)}
+
+/* Honor reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+  <div class="hd">
+    <div class="hd-badge">🎮</div>
+    <div class="hd-title">WynDev Auto Noitu</div>
+    <div class="hd-sub">AI đoán từ tự động · noitu.pro · @wynd2k</div>
+  </div>
+
+  <div id="kg">
+
+    <div class="status-pill locked" id="kg-status">
+      <div class="status-dot"></div>
+      <span id="kg-status-text">Chưa kích hoạt — Nhập key WN- để sử dụng</span>
+    </div>
+
+    <div class="key-field-wrap">
+      <div class="field-label">Mã kích hoạt</div>
+      <div class="key-input-row">
+        <input class="key-input" id="license-input" type="text"
+          placeholder="WN-XXXXXXXX-XXXXXXXX" maxlength="22"
+          autocomplete="off" spellcheck="false">
+        <button type="button" class="paste-btn tap" id="paste-btn" title="Dán">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Dán
+        </button>
+      </div>
+    </div>
+
+    <div id="gate-status"></div>
+
+    <button type="button" class="activate-btn tap" id="activate-btn">Kích hoạt</button>
+
+    <div class="divider">hoặc</div>
+
+    <div class="link-btns">
+      <a class="link-btn tap getkey" href="https://wyndev-key-server.nhwi1003.workers.dev/" target="_blank" rel="noopener">
+        🔑 Lấy Key miễn phí
+      </a>
+      <a class="link-btn tap tg" href="https://t.me/wyndevtool" target="_blank" rel="noopener">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.89 8.22l-2 9.44c-.15.7-.54.87-1.1.54l-3.05-2.25-1.47 1.41c-.16.16-.3.3-.61.3l.22-3.1 5.65-5.1c.25-.22-.05-.34-.38-.12L7.28 13.96l-3-.94c-.65-.2-.67-.65.14-.97l11.72-4.52c.54-.2 1.02.13.75.69z"/>
+        </svg>
+        Tham gia Telegram
+      </a>
+    </div>
+
+  </div>
+
+  <div id="main-content">
+
+    <div class="active-bar">
+      <div class="active-dot"></div>
+      <div class="active-text" id="activated-text">Active — hết hạn --h</div>
+      <button type="button" class="deactivate-link tap" id="deactivate-btn">Hủy</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn tap active" id="tab-settings" role="tab">Cài đặt</button>
+      <button type="button" class="tab-btn tap" id="tab-stats" role="tab">Thống kê</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-settings" role="tabpanel">
+      <div class="body">
+
+        <div>
+          <label>Suggestion Mode</label>
+          <div class="mode-selector">
+            <button type="button" class="mode-btn tap" id="modeLocal">Local Dict <span class="mode-badge">ĐỀ XUẤT</span></button>
+            <button type="button" class="mode-btn tap" id="modeApi">AI Server</button>
+          </div>
+        </div>
+
+        <div class="dict-info" id="localInfo">
+          <strong>Từ điển nội tại đang hoạt động</strong><br>
+          52.475 từ hai âm tiết — lọc âm vị, không cần internet.<br>
+          Tự động chiến thuật · Epsilon-greedy · Thời gian lognormal.
+        </div>
+
+        <div id="api-section">
+          <label>API Server URL</label>
+          <input type="url" id="apiUrl" autocomplete="off" spellcheck="false" placeholder="https://your-worker.workers.dev" />
+          <div class="hint">Nhập URL Worker của bạn. Fallback về local nếu lỗi. Timeout 8s.</div>
+          <button type="button" class="save-btn tap" id="saveBtn">Lưu URL</button>
+          <div class="saved-notice" id="savedNotice">✓ Đã lưu</div>
+          <div id="status"></div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="elo-section">
+          <label>ELO Ceiling</label>
+          <div class="elo-row">
+            <input type="number" id="eloCeilingInput" min="0" max="9999" placeholder="0 = tắt" />
+            <button type="button" class="elo-save-btn tap" id="eloSaveBtn">Lưu</button>
+          </div>
+          <div id="elo-status"></div>
+        </div>
+
+        <a class="tele-bar" href="https://t.me/wyndevtool" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.89 8.22l-2 9.44c-.15.7-.54.87-1.1.54l-3.05-2.25-1.47 1.41c-.16.16-.3.3-.61.3l.22-3.1 5.65-5.1c.25-.22-.05-.34-.38-.12L7.28 13.96l-3-.94c-.65-.2-.67-.65.14-.97l11.72-4.52c.54-.2 1.02.13.75.69z"/>
+          </svg>
+          <span>Tham gia Telegram</span>
+          <small>@wyndevtool</small>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-stats" role="tabpanel">
+      <div class="stats-body">
+        <div id="stats-content"><div class="stats-empty">Đang tải…</div></div>
+        <div class="stats-actions">
+          <button type="button" class="stats-action-btn tap" id="stats-refresh-btn">Làm mới</button>
+          <button type="button" class="stats-action-btn tap" id="stats-export-btn">Xuất JSON</button>
+          <button type="button" class="stats-action-btn tap danger" id="stats-clear-btn">Xóa</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ft">WynDev Auto Noitu v3.9.2 · noitu.pro · @wynd2k</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

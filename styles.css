@@ -1,0 +1,1350 @@
+#noitu-helper-root *,
+#noitu-helper-root *::before,
+#noitu-helper-root *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+#noitu-helper-root {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#noitu-panel {
+  background: rgba(18, 18, 22, 0.96);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 0 0 0.5px rgba(255, 255, 255, 0.04) inset;
+  width: 300px;
+  overflow: hidden;
+  transition:
+    width 0.40s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.40s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-panel.collapsed {
+  width: 210px;
+  border-radius: 15px;
+}
+
+#noitu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  background: linear-gradient(90deg, rgba(99,102,241,0.16), rgba(168,85,247,0.11));
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  cursor: move;
+  gap: 8px;
+}
+
+#noitu-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0e7ff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#noitu-title .logo {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  color: white;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(99,102,241,0.40);
+}
+
+#noitu-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#noitu-license-badge {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(248,113,113,0.18);
+  color: #f87171;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(248,113,113,0.28);
+  flex-shrink: 0;
+  display: none;
+}
+
+#noitu-panel.locked #noitu-license-badge { display: block; }
+
+#noitu-header-btns {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.noitu-btn-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.09);
+  background: rgba(255,255,255,0.06);
+  color: #a5b4fc;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  transition:
+    background 0.20s ease,
+    color 0.20s ease,
+    border-color 0.20s ease,
+    transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+  padding: 0;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.noitu-btn-icon:hover {
+  background: rgba(99,102,241,0.24);
+  color: #e0e7ff;
+  border-color: rgba(99,102,241,0.38);
+  transform: scale(1.06);
+}
+
+.noitu-btn-icon:active {
+  transform: scale(0.91);
+  background: rgba(99,102,241,0.38);
+}
+
+.noitu-btn-icon.active {
+  background: rgba(99,102,241,0.32);
+  color: #e0e7ff;
+  border-color: rgba(99,102,241,0.55);
+}
+
+#noitu-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.18);
+  border-bottom: 1px solid transparent;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 14px;
+  transition:
+    max-height 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.32s ease,
+    padding 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.32s ease;
+}
+
+#noitu-settings-section.visible {
+  max-height: 380px;
+  opacity: 1;
+  padding: 13px 14px;
+  border-bottom-color: rgba(255,255,255,0.06);
+}
+
+.noitu-settings-label {
+  color: rgba(165,180,252,0.80);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.noitu-url-row {
+  display: flex;
+  gap: 7px;
+}
+
+#noitu-api-url-input {
+  flex: 1;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 9px;
+  color: #c7d2fe;
+  font-size: 11px;
+  font-family: 'SF Mono', 'Courier New', monospace;
+  min-width: 0;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.20s, background 0.20s, box-shadow 0.20s;
+}
+
+#noitu-api-url-input:focus {
+  outline: none;
+  border-color: rgba(99,102,241,0.65);
+  background: rgba(99,102,241,0.08);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+
+#noitu-url-save-btn {
+  padding: 8px 13px;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  border: none;
+  border-radius: 9px;
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.18s, transform 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.32);
+}
+
+#noitu-url-save-btn:hover  { opacity: 0.88; }
+#noitu-url-save-btn:active { transform: scale(0.95); opacity: 0.80; }
+
+.noitu-settings-hint {
+  font-size: 10px;
+  color: rgba(107,114,128,0.85);
+  line-height: 1.5;
+}
+
+.noitu-settings-hint code {
+  background: rgba(255,255,255,0.07);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #818cf8;
+  font-family: monospace;
+}
+
+.noitu-url-msg {
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 14px;
+  transition: opacity 0.2s;
+}
+.noitu-url-msg.success { color: #10b981; }
+.noitu-url-msg.error   { color: #f87171; }
+
+#noitu-url-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.20);
+  border-radius: 11px;
+}
+
+.noitu-warn-icon {
+  width: 18px;
+  height: 18px;
+  background: #f59e0b;
+  border-radius: 50%;
+  color: #1a1a2e;
+  font-weight: 900;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.noitu-warn-text {
+  color: #fbbf24;
+  font-size: 11px;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.noitu-warn-text strong { color: #fde68a; }
+
+#noitu-body {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 680px;
+  opacity: 1;
+  padding: 13px 14px;
+  transition:
+    max-height 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.30s ease,
+    padding 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-panel.collapsed #noitu-body {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+#noitu-panel.collapsed #noitu-settings-section {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-color: transparent;
+}
+
+#noitu-panel.is-thinking {
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 0 0 0.5px rgba(255, 255, 255, 0.04) inset,
+    0 0 18px 3px rgba(245, 158, 11, 0.32),
+    0 0 42px 8px rgba(245, 158, 11, 0.12);
+  transition:
+    border-color 0.30s ease,
+    box-shadow 0.30s ease,
+    width 0.40s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.40s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-panel.is-submitting {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 0 0 0.5px rgba(255, 255, 255, 0.04) inset,
+    0 0 18px 3px rgba(16, 185, 129, 0.30),
+    0 0 42px 8px rgba(16, 185, 129, 0.10);
+  transition:
+    border-color 0.30s ease,
+    box-shadow 0.30s ease,
+    width 0.40s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.40s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 11px;
+}
+
+#noitu-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #374151;
+  flex-shrink: 0;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+#noitu-status-dot.active   { background: #10b981; box-shadow: 0 0 6px rgba(16,185,129,0.60); }
+#noitu-status-dot.thinking { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.60); animation: pulse-dot 1s ease-in-out infinite; }
+#noitu-status-dot.error    { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.50); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(0.82); }
+}
+
+#noitu-status-text {
+  color: #9ca3af;
+  font-size: 11.5px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#noitu-autoplay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.14);
+  border-radius: 12px;
+  gap: 10px;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+#noitu-autoplay-row:has(#noitu-autoplay-toggle.on) {
+  background: rgba(99,102,241,0.10);
+  border-color: rgba(99,102,241,0.28);
+}
+
+.noitu-autoplay-label-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#noitu-autoplay-label {
+  color: #c7d2fe;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.noitu-autoplay-sub {
+  color: #4b5563;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+#noitu-autoplay-toggle {
+  width: 42px;
+  height: 24px;
+  background: rgba(255,255,255,0.14);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  border: none;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+#noitu-autoplay-toggle.on {
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+}
+
+#noitu-autoplay-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 19px;
+  height: 19px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.30);
+}
+
+#noitu-autoplay-toggle.on::after {
+  transform: translateX(18px);
+}
+
+#noitu-vtv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(99,102,241,0.06);
+  border: 1px solid rgba(99,102,241,0.14);
+  border-radius: 12px;
+  gap: 10px;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+#noitu-vtv-row:has(#noitu-vtv-toggle.on) {
+  background: rgba(99,102,241,0.10);
+  border-color: rgba(99,102,241,0.28);
+}
+
+#noitu-vtv-label {
+  color: #c7d2fe;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+#noitu-vtv-toggle {
+  width: 42px;
+  height: 24px;
+  background: rgba(255,255,255,0.14);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  border: none;
+  padding: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+#noitu-vtv-toggle.on {
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+}
+
+#noitu-vtv-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 19px;
+  height: 19px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.30);
+}
+
+#noitu-vtv-toggle.on::after {
+  transform: translateX(18px);
+}
+
+#noitu-suggestion-card {
+  background: rgba(99,102,241,0.09);
+  border: 1px solid rgba(99,102,241,0.20);
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 12px;
+  transition:
+    max-height 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.28s ease,
+    padding 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-suggestion-card.visible {
+  max-height: 120px;
+  opacity: 1;
+  padding: 10px 12px;
+}
+
+#noitu-suggestion-label {
+  color: #818cf8;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 4px;
+}
+
+#noitu-suggestion-word {
+  color: #e0e7ff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 3px;
+}
+
+#noitu-suggestion-word .highlight { color: #a78bfa; }
+
+#noitu-suggestion-reasoning {
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.tactical-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+#noitu-delay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 11px;
+}
+
+#noitu-delay-label {
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#noitu-delay-input {
+  width: 58px;
+  padding: 5px 8px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 8px;
+  color: #c7d2fe;
+  font-size: 11.5px;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+#noitu-delay-input:focus {
+  outline: none;
+  border-color: rgba(99,102,241,0.65);
+  background: rgba(99,102,241,0.10);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+
+.noitu-sep {
+  height: 1px;
+  background: rgba(255,255,255,0.05);
+  margin: 0;
+}
+
+#noitu-dict-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #10b981;
+  background: rgba(16,185,129,0.07);
+  border: 1px solid rgba(16,185,129,0.15);
+  border-radius: 9px;
+  padding: 6px 11px;
+  text-align: center;
+  letter-spacing: 0.1px;
+}
+
+.noitu-mode-row { display: flex; gap: 6px; }
+
+.noitu-mode-btn {
+  flex: 1;
+  padding: 7px 6px;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 9px;
+  background: rgba(255,255,255,0.04);
+  color: #6b7280;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.20s ease;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.noitu-mode-btn:hover {
+  border-color: rgba(99,102,241,0.35);
+  color: #e0e7ff;
+}
+
+.noitu-mode-btn:active { transform: scale(0.95); }
+
+.noitu-mode-btn.active {
+  border-color: rgba(99,102,241,0.60);
+  background: rgba(99,102,241,0.17);
+  color: #a5b4fc;
+}
+
+.local-badge {
+  display: inline-block;
+  background: rgba(16,185,129,0.18);
+  color: #10b981;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+#noitu-used-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#noitu-used-label {
+  color: #4b5563;
+  font-size: 11px;
+}
+
+#noitu-used-label span {
+  color: #6b7280;
+  font-weight: 700;
+}
+
+#noitu-reset-btn {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 6px;
+  color: #4b5563;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 1px 7px;
+  transition: color 0.18s, border-color 0.18s;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#noitu-reset-btn:hover {
+  color: #9ca3af;
+  border-color: rgba(255,255,255,0.18);
+}
+
+#noitu-cooldown-bar {
+  padding: 8px 12px;
+  background: rgba(245,158,11,0.06);
+  border: 1px solid rgba(245,158,11,0.16);
+  border-radius: 11px;
+}
+
+.noitu-cd-label {
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.noitu-cd-track {
+  height: 3px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.noitu-cd-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  border-radius: 2px;
+  transition: width 0.5s linear;
+}
+
+#noitu-blacklist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#noitu-blacklist-label {
+  color: #f87171;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+#noitu-blacklist-label span {
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+#noitu-clear-blacklist-btn {
+  background: none;
+  border: 1px solid rgba(248,113,113,0.20);
+  border-radius: 6px;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 10px;
+  padding: 1px 7px;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, opacity 0.18s;
+  font-family: inherit;
+  opacity: 0.7;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#noitu-clear-blacklist-btn:hover {
+  opacity: 1;
+  background: rgba(248,113,113,0.10);
+  border-color: rgba(248,113,113,0.42);
+}
+
+#noitu-learn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+#noitu-learn-label {
+  color: #6ee7b7;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+#noitu-learn-label span {
+  font-weight: 700;
+  color: #34d399;
+}
+
+#noitu-clear-learn-btn {
+  background: none;
+  border: 1px solid rgba(52,211,153,0.20);
+  border-radius: 6px;
+  color: #34d399;
+  cursor: pointer;
+  font-size: 10px;
+  padding: 1px 7px;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, opacity 0.18s;
+  font-family: inherit;
+  opacity: 0.7;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#noitu-clear-learn-btn:hover {
+  opacity: 1;
+  background: rgba(52,211,153,0.09);
+  border-color: rgba(52,211,153,0.42);
+}
+
+#noitu-info-overlay {
+  position: fixed;
+  bottom: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999998;
+  background: rgba(18, 18, 22, 0.97);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(99,102,241,0.32);
+  border-radius: 20px;
+  box-shadow:
+    0 -6px 40px rgba(0,0,0,0.50),
+    0 0 0 0.5px rgba(255,255,255,0.05) inset;
+  padding: 0;
+  max-height: 0;
+  overflow: hidden;
+  min-width: 280px;
+  max-width: 340px;
+  width: auto;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    bottom 0.40s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.32s ease,
+    max-height 0.40s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+#noitu-info-overlay.visible {
+  bottom: 20px;
+  max-height: 220px;
+  pointer-events: all;
+  opacity: 1;
+}
+
+.noitu-info-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.noitu-info-title {
+  font-size: 10px;
+  font-weight: 800;
+  color: #6366f1;
+  letter-spacing: 1px;
+}
+
+.noitu-info-close {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 7px;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 14px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: color 0.18s, background 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.noitu-info-close:hover { color: #e0e7ff; background: rgba(255,255,255,0.12); }
+
+.noitu-info-vs-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.noitu-info-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.noitu-info-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e0e7ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.noitu-info-elo {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.noitu-info-elo.me  { color: #a5b4fc; }
+.noitu-info-elo.opp { color: #f87171; }
+
+.noitu-info-diff {
+  font-size: 10px;
+  font-weight: 700;
+}
+.noitu-info-diff.up   { color: #10b981; }
+.noitu-info-diff.down { color: #f87171; }
+
+.noitu-info-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #4b5563;
+  padding: 0 4px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.noitu-info-footer {
+  font-size: 10px;
+  color: #4b5563;
+  padding: 0 16px 12px;
+  text-align: center;
+}
+
+.noitu-info-footer strong { color: #6b7280; }
+
+#noitu-key-gate {
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+#noitu-panel:not(.locked) #noitu-key-gate {
+  display: none;
+}
+
+.noitu-kg-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.noitu-kg-lock-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(99,102,241,0.12);
+  border: 1px solid rgba(99,102,241,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.noitu-kg-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.noitu-kg-title {
+  color: #e0e7ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.noitu-kg-sub {
+  color: #4b5563;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.noitu-kg-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.noitu-kg-input-wrap {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+.noitu-kg-input-wrap #noitu-key-input {
+  width: 100%;
+  padding-right: 32px;
+}
+
+#noitu-paste-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  color: #818cf8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.18s, color 0.18s, transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#noitu-paste-btn:hover  { background: rgba(99,102,241,0.22); color: #a5b4fc; }
+#noitu-paste-btn:active { transform: translateY(-50%) scale(0.88); }
+
+#noitu-key-input {
+  flex: 1;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 9px;
+  color: #c7d2fe;
+  font-size: 11px;
+  font-family: 'SF Mono', 'Courier New', monospace;
+  letter-spacing: 0.4px;
+  min-width: 0;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.20s ease, background 0.20s ease, box-shadow 0.20s ease;
+}
+
+#noitu-key-input:focus {
+  outline: none;
+  border-color: rgba(99, 102, 241, 0.65);
+  background: rgba(99, 102, 241, 0.09);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+}
+
+#noitu-key-input::placeholder {
+  color: rgba(107, 114, 128, 0.55);
+  letter-spacing: 0;
+}
+
+#noitu-key-activate {
+  padding: 8px 13px;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  border: none;
+  border-radius: 9px;
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.18s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 10px rgba(99,102,241,0.32);
+}
+
+#noitu-key-activate:hover    { opacity: 0.88; }
+#noitu-key-activate:active   { transform: scale(0.95); opacity: 0.82; }
+#noitu-key-activate:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+
+#noitu-key-status {
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 14px;
+  margin-bottom: 2px;
+  transition: opacity 0.2s ease;
+}
+
+#noitu-key-status.success { color: #10b981; }
+#noitu-key-status.error   { color: #f87171; }
+#noitu-key-status.loading { color: #818cf8; }
+
+.noitu-kg-footer {
+  font-size: 10.5px;
+  color: #374151;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.noitu-kg-footer a {
+  color: #6366f1;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.noitu-kg-footer a:hover {
+  color: #a5b4fc;
+}
+
+#noitu-license-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 13px;
+  border-bottom: 1px solid transparent;
+  transition:
+    max-height 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity    0.28s ease,
+    padding    0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 0.28s ease;
+}
+
+#noitu-panel:not(.locked) #noitu-license-bar {
+  max-height: 32px;
+  opacity: 1;
+  padding: 6px 13px;
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.noitu-lb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
+  flex-shrink: 0;
+  animation: lb-pulse 2.8s ease-in-out infinite;
+}
+
+.noitu-lb-dot.expiring {
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.65);
+}
+
+@keyframes lb-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.35; transform: scale(0.80); }
+}
+
+#noitu-lb-text {
+  font-size: 10px;
+  color: #10b981;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#noitu-lb-text.expiring { color: #f87171; }
+
+#noitu-panel.locked #noitu-body,
+#noitu-panel.locked #noitu-settings-section {
+  opacity: 0.15;
+  filter: blur(2px);
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  transition:
+    opacity 0.35s ease,
+    filter  0.35s ease;
+}
+
+#noitu-panel:not(.locked) #noitu-body,
+#noitu-panel:not(.locked) #noitu-settings-section {
+  opacity: 1;
+  filter: none;
+  transition:
+    opacity 0.40s ease,
+    filter  0.40s ease;
+}
+
+#noitu-panel.locked #noitu-info-btn,
+#noitu-panel.locked #noitu-settings-btn {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+#noitu-gamemode-section {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 13px;
+}
+
+.noitu-gamemode-label {
+  color: rgba(156,163,175,0.70);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 8px;
+}
+
+.noitu-gamemode-row {
+  display: flex;
+  gap: 6px;
+}
+
+.noitu-gamemode-btn {
+  flex: 1;
+  padding: 9px 4px 8px;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  color: #6b7280;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.noitu-gm-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.noitu-gm-name {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.noitu-gamemode-btn:hover {
+  border-color: rgba(99,102,241,0.32);
+  color: #c7d2fe;
+  background: rgba(99,102,241,0.07);
+}
+
+.noitu-gamemode-btn:active {
+  transform: scale(0.94);
+}
+
+.noitu-gamemode-btn.active {
+  border-color: rgba(99,102,241,0.60);
+  background: rgba(99,102,241,0.17);
+  color: #a5b4fc;
+  font-weight: 700;
+}
+
+.noitu-gamemode-btn.demo {
+  opacity: 0.68;
+}
+
+.noitu-gamemode-btn.demo:hover {
+  opacity: 0.90;
+  border-color: rgba(245,158,11,0.28);
+  color: #d1d5db;
+}
+
+.noitu-gamemode-btn.demo.active {
+  border-color: rgba(245,158,11,0.52);
+  background: rgba(245,158,11,0.10);
+  color: #fbbf24;
+  opacity: 1;
+}
+
+.noitu-demo-tag {
+  display: inline-block;
+  font-size: 7px;
+  font-weight: 800;
+  padding: 1px 4px;
+  background: rgba(245,158,11,0.18);
+  color: #f59e0b;
+  border-radius: 3px;
+  letter-spacing: 0.3px;
+}
+
+#noitu-demo-notice {
+  padding: 9px 12px;
+  background: rgba(245,158,11,0.06);
+  border: 1px solid rgba(245,158,11,0.18);
+  border-radius: 11px;
+  animation: fadeUp 0.26s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.noitu-demo-banner {
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.5;
+}
+
+#noitu-api-url-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#noitu-elo-ceiling-input {
+  width: 100%;
+  padding: 7px 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 8px;
+  color: #e0e7ff;
+  font-size: 11px;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+#noitu-elo-ceiling-input:focus {
+  outline: none;
+  border-color: rgba(245,158,11,0.65);
+  background: rgba(245,158,11,0.08);
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.10);
+}
+
+#noitu-elo-save-btn {
+  padding: 7px 13px;
+  background: rgba(245,158,11,0.18);
+  border: 1px solid rgba(245,158,11,0.38);
+  border-radius: 8px;
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s, transform 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#noitu-elo-save-btn:hover  { background: rgba(245,158,11,0.28); }
+#noitu-elo-save-btn:active { transform: scale(0.95); }
+
+#noitu-elo-saved-msg {
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 14px;
+  transition: opacity 0.2s;
+}

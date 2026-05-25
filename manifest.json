@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "WynDev Auto",
+  "version": "3.9.4",
+  "description": "@wynd2k — Auto-play word chain + Vua Tiếng Việt on noitu.pro. Server-backed AI. Requires activation key.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "downloads",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://noitu.pro/*",
+    "https://*.workers.dev/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://noitu.pro/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
